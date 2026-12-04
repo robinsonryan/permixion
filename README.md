@@ -336,14 +336,16 @@ rather than a route parameter, use the `callback` resolver:
 #### Caching
 
 Effective permissions are memoised for one request per holder and scope, and
-never across requests (the memo is bound `scoped`, so Octane and queue workers
-start each request and job empty). Every permixion write clears it. If you
+never across requests: each HTTP request starts with an empty memo — including
+every request a test makes, though Laravel keeps one container across them — and
+the memo is bound `scoped`, so Octane requests and queued jobs start empty too.
+Every permixion write clears it. If you
 change something mid-request that permixion cannot see — revoke a through holder,
 or write a taggable row directly — call `Permixion::flushEffectivePermissions()`
 before checking again in the same request.
 
-**Long-lived processes.** The framework resets the memo for each HTTP request,
-Octane request and queued job, and nowhere else. A daemon, a stdio tool server, a
+**Long-lived processes.** The memo is reset for each HTTP request, Octane request
+and queued job, and nowhere else. A daemon, a stdio tool server, a
 scheduler loop or a long artisan command keeps one memo for its life and will not
 see a role removed or a key revoked by another process. Flush it at the start of
 each unit of work — a message, a tool call, a tenant in a loop:
