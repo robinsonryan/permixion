@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > to `>=0.4.0 <0.5.0`, so **every minor release may break** — which is the point.
 > It will go to `1.0.0` when the consuming apps ship publicly.
 
+## [Unreleased]
+
+A 0.5.x patch for applications that are not yet on 0.6.
+
+### Changed
+- Installs alongside taxon 0.7: the constraint is now `robinsonryan/taxon` `^0.5.1|^0.6.0|^0.7`. The suite passes on taxon 0.7. No code change.
+
 ## [0.5.2] - 2026-09-15
 
 Compatibility with Taxon 0.6.x. Verified against Taxon **0.6.0**.
