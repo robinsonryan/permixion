@@ -72,3 +72,13 @@ classes are exercised through the paths that raise them rather than having tests
 their own. `UnauthorizedException::getRequiredPermissions()` is asserted directly;
 `missingTrait()` has no test, since reaching it requires a user model that satisfies
 the middleware's `method_exists` guard while lacking the trait.
+
+### Gate::before throws for a non-UUID user id — filed 2026-11-15
+Found by Frontage's build-1 review. A host user model whose ids are not UUIDs
+(an integer, or a string like `staff-1`) makes the `Gate::before` hook
+(`src/PermixionServiceProvider.php:109`) query taxon's uuid tag columns with that id,
+and Postgres raises `invalid input syntax for type uuid`: any `Gate` check for that
+user is a 500 instead of a refusal. Proposed fix: when the user's key is not a UUID,
+the hook returns null (no opinion) without querying, and `HasRoles` reads treat such a
+user as holding no roles. Frontage works around it in `Auth\Roles` (no role for a
+non-UUID account).

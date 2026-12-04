@@ -24,3 +24,4 @@ composer.lock
 .claude/scheduled_tasks.lock
 .phpstan.cache/
 .pint.cache
+start.log
