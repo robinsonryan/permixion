@@ -23,9 +23,19 @@ use RobinsonRyan\Taxon\Contracts\Scope;
 use RobinsonRyan\Taxon\Models\Tag;
 use RobinsonRyan\Taxon\Models\Taggable;
 use stdClass;
+use WeakReference;
 
 class Permixion
 {
+    /**
+     * The request the memo was filled for. A different one empties it first:
+     * Laravel keeps one container across every request a test makes, so the
+     * `scoped` binding alone would carry one request's answers into the next.
+     *
+     * @var WeakReference<object>|null
+     */
+    private ?WeakReference $memoRequest = null;
+
     /*
     |--------------------------------------------------------------------------
     | Role Management
@@ -692,16 +702,27 @@ class Permixion
     }
 
     /**
-     * The memo of root results. Bound `scoped`, so Octane and queue workers
-     * start every request and job with an empty one. Any other long-lived
-     * process must flush it per unit of work (flushEffectivePermissions() or
+     * The memo of root results, for the current request only: a request the
+     * memo was not filled for starts it empty (in a test, every request it
+     * makes). Bound `scoped`, so Octane and queue workers also start every
+     * request and job with an empty one. Any other long-lived process must
+     * flush it per unit of work (flushEffectivePermissions() or
      * app()->forgetScopedInstances()), or bound it with permixion.memo.ttl.
      *
      * @return ArrayObject<string, array{result: EffectivePermissions, expires: int|null}>
      */
     protected function effectiveMemo(): ArrayObject
     {
-        return app('permixion.effective-memo');
+        /** @var ArrayObject<string, array{result: EffectivePermissions, expires: int|null}> $memo */
+        $memo = app('permixion.effective-memo');
+        $request = app()->bound('request') ? app('request') : null;
+
+        if ($request !== $this->memoRequest?->get()) {
+            $memo->exchangeArray([]);
+            $this->memoRequest = is_object($request) ? WeakReference::create($request) : null;
+        }
+
+        return $memo;
     }
 
     /**

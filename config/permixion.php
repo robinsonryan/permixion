@@ -93,9 +93,10 @@ return [
     | Effective-permissions memo
     |--------------------------------------------------------------------------
     |
-    | Effective permissions are memoised per holder and scope in a `scoped`
-    | binding, which the framework resets for every HTTP request, Octane request
-    | and queued job — and nowhere else. A daemon, a stdio tool server, a
+    | Effective permissions are memoised per holder and scope for the current
+    | request: each HTTP request starts empty (every request a test makes too),
+    | and the `scoped` binding is reset for every Octane request and queued job —
+    | and nowhere else. A daemon, a stdio tool server, a
     | scheduler loop or a long artisan command keeps one memo for its whole life
     | and will not see a role removed or a holder revoked by another process.
     | In such a process, call Permixion::flushEffectivePermissions() (or

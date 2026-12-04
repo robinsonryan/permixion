@@ -13,6 +13,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Each request starts with an empty effective-permission memo, in a test too.**
+  The memo is bound `scoped`, which Octane and queue workers reset, but Laravel
+  keeps one container across every request a test makes, so a second request in
+  one test was served the permissions the first one (or the test itself) had
+  memoised: stale after a change permixion cannot see, and fewer queries than the
+  first, so per-page query counts disagreed. The memo now belongs to the request
+  it was filled for, and a different request empties it first. A consumer's
+  test-side workaround (flushing before each test request) can go. The README no
+  longer says the framework resets it per request on its own.
+
+## [0.6.1] - 2026-12-03
+
 ### Changed
 - Installs alongside taxon 0.7: the constraint is now `robinsonryan/taxon` `^0.5.1|^0.6.0|^0.7`. The suite passes on taxon 0.7. No code change.
 
