@@ -11,7 +11,7 @@
     ],
     "require": {
         "php": "^8.2",
-        "robinsonryan/taxon": "^0.5.1|^0.6.0",
+        "robinsonryan/taxon": "^0.5.1|^0.6.0|^0.7",
         "illuminate/auth": "^12.0|^13.0",
         "illuminate/contracts": "^12.0|^13.0",
         "illuminate/support": "^12.0|^13.0"
